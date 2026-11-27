@@ -1,8 +1,8 @@
 #pragma once
-// QML access to the shared system-audio spectrum (see Audio/AudioCapture.h),
+// QML access to the shared system-audio spectrum (see Audio/AudioSpectrum.h),
 // for backends that are not the scene renderer: the web backend hands the
 // frames to window.wallpaperRegisterAudioListener() as Wallpaper Engine does
-// (128 values: 64 left bands, then 64 right; loud bands may exceed 1).
+// (128 values: 64 left bands, then 64 right, each in the range 0 to 1).
 #include <QObject>
 #include <QTimer>
 #include <QVariantList>
@@ -10,7 +10,7 @@
 
 namespace wallpaper::audio
 {
-class AudioCapture;
+class AudioSpectrumMonitor;
 }
 
 namespace wekde
@@ -42,9 +42,9 @@ signals:
 private:
     void tick();
 
-    bool                                            m_active { false };
-    QTimer                                          m_timer;
-    std::shared_ptr<wallpaper::audio::AudioCapture> m_capture;
+    bool                                                    m_active { false };
+    QTimer                                                  m_timer;
+    std::shared_ptr<wallpaper::audio::AudioSpectrumMonitor> m_capture;
 };
 
 } // namespace wekde

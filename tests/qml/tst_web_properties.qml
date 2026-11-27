@@ -95,6 +95,19 @@ TestCase {
         evaluate(view, "window.receivedUser", [{tint: {value: "1 1 1"}, enabled: {value: false}}]);
         verify(readPath.endsWith("/fixtures/second-library/project.json"));
     }
+    function test_localResourcesLoadAndDraw() {
+        const item = createTemporaryObject(webComponent, this, {
+            source: Qt.resolvedUrl("fixtures/web-local-resources.html")
+        });
+        verify(item);
+        activeItem = item;
+        const view = item.children.find(child => typeof child.runJavaScript === "function");
+        verify(view);
+        evaluate(view, "window.localResources", {
+            scriptLoaded: true, imageWidth: 8, imageHeight: 8, drawn: true
+        });
+    }
+
     function test_staleProjectReadIgnored() {
         let resolveFirst;
         background.userPropsJson = "{}";
@@ -118,6 +131,61 @@ TestCase {
         tryVerify(() => drained);
         compare(item.projectProperties.marker.value, "B");
         evaluate(view, "window.receivedUser", [{marker: {value: "B"}}]);
+    }
+
+    function test_audioSubscription_data() {
+        return [
+            {tag: "registered-before-channel", early: true},
+            {tag: "registered-after-channel", early: false}
+        ];
+    }
+
+    function test_audioSubscription(data) {
+        const item = createTemporaryObject(webComponent, this, {
+            source: Qt.resolvedUrl(data.early ? "fixtures/web-audio.html"
+                                             : "fixtures/web-properties.html")
+        });
+        verify(item);
+        activeItem = item;
+        const view = item.children.find(child => typeof child.runJavaScript === "function");
+        verify(view);
+        evaluate(view, "!!window.wpeQml", true);
+
+        if (data.early) {
+            evaluate(view, "window.registrationHadChannel", false);
+        } else {
+            verify(!findChild(item, "fixtureAudioSpectrum"), "No capture without a listener");
+            evaluate(view, `(() => {
+                window.audioFrameCount = 0;
+                wallpaperRegisterAudioListener(frame => {
+                    window.lastAudioFrame = frame;
+                    ++window.audioFrameCount;
+                });
+                return true;
+            })()`, true);
+        }
+
+        const expectedFrame = [];
+        for (let i = 0; i < 128; ++i) expectedFrame.push(i / 128);
+        evaluate(view, "window.lastAudioFrame", expectedFrame);
+        tryVerify(() => {
+            const capture = findChild(item, "fixtureAudioSpectrum");
+            return capture && capture.active && capture.framesSent > 0;
+        });
+
+        item.pause();
+        tryVerify(() => !findChild(item, "fixtureAudioSpectrum"));
+        item.play();
+        tryVerify(() => {
+            const capture = findChild(item, "fixtureAudioSpectrum");
+            return capture && capture.active && capture.framesSent > 0;
+        });
+
+        // A new document must register its own listener before capture resumes.
+        projectId = "second-library";
+        item.source = Qt.resolvedUrl("fixtures/second-library/web/index.html");
+        evaluate(view, "window.receivedGeneral", [{fps: 57}]);
+        tryVerify(() => !findChild(item, "fixtureAudioSpectrum"));
     }
 
 }

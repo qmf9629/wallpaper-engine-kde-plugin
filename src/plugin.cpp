@@ -9,6 +9,7 @@
 #include "FileHelper.hpp"
 #include "GamemodeMonitor.hpp"
 #include "WallpaperSyncBus.hpp"
+#include "WallpaperEngineFollower.hpp"
 #include "GlobalConfigStore.hpp"
 #include "AudioSpectrum.hpp"
 
@@ -30,6 +31,8 @@ public:
         qmlRegisterType<wekde::FileHelper>(uri, WPVer[0], WPVer[1], "FileHelper");
         qmlRegisterType<wekde::GamemodeMonitor>(uri, WPVer[0], WPVer[1], "GamemodeMonitor");
         qmlRegisterType<wekde::WallpaperSyncBus>(uri, WPVer[0], WPVer[1], "WallpaperSyncBus");
+        qmlRegisterType<wekde::WallpaperEngineFollower>(
+            uri, WPVer[0], WPVer[1], "WallpaperEngineFollower");
         qmlRegisterType<wekde::GlobalConfig>(uri, WPVer[0], WPVer[1], "GlobalConfig");
         qmlRegisterType<wekde::AudioSpectrum>(uri, WPVer[0], WPVer[1], "AudioSpectrum");
     }

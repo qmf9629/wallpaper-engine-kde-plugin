@@ -1,10 +1,9 @@
 #include "AudioSpectrum.hpp"
-#include "Audio/AudioCapture.h"
+#include "Audio/AudioSpectrum.h"
 #include <algorithm>
 
 using namespace wekde;
-using wallpaper::audio::AudioCapture;
-using wallpaper::audio::kSpectrumBands;
+using wallpaper::audio::AudioSpectrumMonitor;
 
 AudioSpectrum::AudioSpectrum(QObject* parent): QObject(parent) {
     m_timer.setInterval(33); // ~30 frames/s, plenty for bars
@@ -14,7 +13,7 @@ AudioSpectrum::AudioSpectrum(QObject* parent): QObject(parent) {
 
 AudioSpectrum::~AudioSpectrum() = default;
 
-bool AudioSpectrum::available() const { return AudioCapture::Available(); }
+bool AudioSpectrum::available() const { return AudioSpectrumMonitor::Available(); }
 
 void AudioSpectrum::setInterval(int ms) {
     ms = std::max(10, ms);
@@ -27,7 +26,7 @@ void AudioSpectrum::setActive(bool v) {
     if (v == m_active) return;
     m_active = v;
     if (m_active) {
-        if (! m_capture) m_capture = AudioCapture::Acquire();
+        if (! m_capture) m_capture = AudioSpectrumMonitor::Acquire();
         m_timer.start();
     } else {
         m_timer.stop();
@@ -38,9 +37,9 @@ void AudioSpectrum::setActive(bool v) {
 
 void AudioSpectrum::tick() {
     if (! m_capture) return;
-    const auto   sp = m_capture->Spectrum();
+    const auto   sp = m_capture->latest();
     QVariantList out;
-    out.reserve(2 * kSpectrumBands);
+    out.reserve(static_cast<qsizetype>(sp.left.size() + sp.right.size()));
     for (float v : sp.left) out.append((double)v);
     for (float v : sp.right) out.append((double)v);
     emit frame(out);

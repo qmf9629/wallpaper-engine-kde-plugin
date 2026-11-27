@@ -32,10 +32,16 @@ Flickable {
     property string cfg_MpvHwdec
     property alias cfg_Speed: spin_speed.dValue
     property alias cfg_MuteAudio: ckbox_muteAudio.checked
+    property alias muteAllWallpapers: masterMute.checked
+    signal muteAllWallpapersEdited
+    signal sharedModeEdited
     property alias cfg_MouseInput: ckbox_mouseInput.checked
     property alias cfg_ResumeTime: resumeSpin.value
     property alias cfg_SwitchTimer: randomSpin.value
     property alias cfg_RandomizeWallpaper: ckbox_randomizeWallpaper.checked
+    property string followSteamUser
+    signal followSteamUserEdited(string key)
+    property var steamPaths: ({})
     property alias cfg_NoRandomWhilePaused: ckbox_noRandomWhilePaused.checked
     property alias cfg_GlobalMode: ckbox_globalMode.checked
     property alias cfg_PauseFilterByScreen: ckbox_pauseFilterByScreen.checked
@@ -44,6 +50,23 @@ Flickable {
     property alias cfg_PauseBatPercent: spin_pauseBatPercent.value
 
     property alias cfg_PauseOnGamemode: chkbox_pauseOnGameMode.checked
+
+    WallpaperEngineFollower {
+        id: followEditor
+        property var inputs: [settingTab.steamPaths, settingTab.followSteamUser]
+        onInputsChanged: configure(inputs[0] || {}, inputs[1], true)
+    }
+
+    readonly property var followChoices: {
+        const sections = followEditor.sections;
+        const choices = [{ label: qsTr("关闭"), key: "" }];
+        for (const section of sections)
+            choices.push({ label: section, key: section });
+        const saved = settingTab.followSteamUser;
+        if (saved && !sections.includes(saved))
+            choices.push({ label: qsTr("%1（不可用）").arg(saved), key: saved });
+        return choices;
+    }
 
     Layout.fillWidth: true
     ScrollBar.vertical: ScrollBar { id: scrollbar }
@@ -221,11 +244,33 @@ Flickable {
                 }
             }
             OptionItem {
+                text: qsTr("跟随 Wallpaper Engine")
+                text_color: Kirigami.Theme.textColor
+                icon: '../../images/link.svg'
+                actor: ComboBox {
+                    model: settingTab.followChoices
+                    textRole: "label"
+                    currentIndex: settingTab.followChoices.findIndex(
+                                      choice => choice.key === settingTab.followSteamUser)
+                    onActivated: index => settingTab.followSteamUserEdited(model[index].key)
+                    Accessible.name: qsTr("Wallpaper Engine 配置")
+                }
+                contentBottom: Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Kirigami.Theme.disabledTextColor
+                    text: followEditor.status
+                        || qsTr("使用所选 Wallpaper Engine 配置中保存的壁纸。跟随期间暂停随机切换。")
+                }
+            }
+
+            OptionItem {
                 text: '定时随机切换'
                 text_color: Kirigami.Theme.textColor
                 icon: '../../images/time.svg'
                 actor: Switch {
                     id: ckbox_randomizeWallpaper
+                    enabled: !settingTab.followSteamUser
                 }
                 contentBottom: ColumnLayout {
                     Text {
@@ -274,13 +319,13 @@ Flickable {
                     id: ckbox_globalMode
                     // reflect the real shared state, not this screen's stale copy
                     Component.onCompleted: checked = globalCfg.enabled
+                    onToggled: settingTab.sharedModeEdited()
                 }
                 contentBottom: Text {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Kirigami.Theme.disabledTextColor
-                    text: "在所有屏幕间共享壁纸选择和随机切换设置 "
-                        + "(one configuration for the whole system). Press Apply to take effect."
+                    text: "在所有屏幕间共享壁纸选择和随机切换设置，整个系统使用一份配置。点击“应用”后生效。"
                 }
             }
 
@@ -300,7 +345,22 @@ Flickable {
 
 
             OptionItem {
-                text: "静音"
+                text: "所有壁纸静音"
+                text_color: Kirigami.Theme.textColor
+                icon: '../../images/volume-off.svg'
+                actor: Switch {
+                    id: masterMute
+                    onToggled: settingTab.muteAllWallpapersEdited()
+                }
+                contentBottom: Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Kirigami.Theme.disabledTextColor
+                    text: "将所有屏幕上的壁纸静音。关闭后恢复各壁纸原有的音频设置。"
+                }
+            }
+            OptionItem {
+                text: "当前屏幕静音"
                 text_color: Kirigami.Theme.textColor
                 icon: ckbox_muteAudio.checked
                     ? '../../images/volume-off.svg'

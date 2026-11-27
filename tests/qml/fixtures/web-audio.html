@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><body><script>
+window.audioFrameCount = 0;
+window.registrationHadChannel = Boolean(window.wpeQml);
+wallpaperRegisterAudioListener(function (frame) {
+    window.lastAudioFrame = frame;
+    ++window.audioFrameCount;
+});
+</script></body></html>
