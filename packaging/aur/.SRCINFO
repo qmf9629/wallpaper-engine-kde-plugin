@@ -1,6 +1,6 @@
 pkgbase = wallpaper-engine-kde-plugin-git-zh_cn
 	pkgdesc = Simplified Chinese Wallpaper Engine integration for KDE Plasma 6
-	pkgver = 0.9.1.r763.g8e6c255
+	pkgver = 0.9.1.r767.gf3257ac
 	pkgrel = 1
 	url = https://github.com/qmf9629/wallpaper-engine-kde-plugin
 	arch = x86_64
