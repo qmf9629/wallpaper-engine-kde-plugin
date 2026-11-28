@@ -1,6 +1,6 @@
 # Maintainer: qmf9629
 pkgname=wallpaper-engine-kde-plugin-git-zh_cn
-pkgver=0.9.1.r768.g59576cb
+pkgver=0.9.1.r769.gd708c8c
 pkgrel=1
 pkgdesc="Simplified Chinese Wallpaper Engine integration for KDE Plasma 6"
 arch=('x86_64')

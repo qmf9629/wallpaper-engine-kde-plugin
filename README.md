@@ -26,6 +26,11 @@ video wallpapers remain KDE-only for now. The KDE plugin build below is unaffect
 ## Install
 
 ### Arch Linux (AUR)
+
+This fork uses the separate `wallpaper-engine-kde-plugin-git-zh_cn` package name.
+Its AUR recipe is in [`packaging/aur/`](packaging/aur/); once that entry is
+published, install it with:
+
 ```sh
 yay -S wallpaper-engine-kde-plugin-git-zh_cn
 # or
@@ -36,6 +41,12 @@ The Chinese fork has its own package name to keep it separate from the upstream
 `wallpaper-engine-kde-plugin-git` package. Installing it replaces the upstream
 package because both install the same Plasma plugin. Prebuilt Arch packages are
 attached to the [GitHub releases](https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases).
+The v0.9.1 x86_64 package can also be installed directly:
+
+```sh
+curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.1/wallpaper-engine-kde-plugin-git-zh_cn-0.9.1.r769.gd708c8c-1-x86_64.pkg.tar.zst
+sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.1.r769.gd708c8c-1-x86_64.pkg.tar.zst
+```
 
 ### Fedora / rpm-ostree / Bazzite (RPM)
 
