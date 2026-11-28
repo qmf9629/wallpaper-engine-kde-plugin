@@ -1,0 +1,5 @@
+/src/
+/pkg/
+/wallpaper-engine-kde-plugin-git-zh_cn/
+/*.pkg.tar.zst
+/*.log
