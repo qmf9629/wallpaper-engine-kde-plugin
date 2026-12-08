@@ -12,6 +12,7 @@
 #include "WallpaperEngineFollower.hpp"
 #include "GlobalConfigStore.hpp"
 #include "AudioSpectrum.hpp"
+#include "Audio/AudioSpectrum.h"
 
 constexpr std::array<uint, 2> WPVer { 1, 2 };
 
@@ -20,6 +21,21 @@ class Port : public QQmlExtensionPlugin {
     Q_PLUGIN_METADATA(IID QQmlExtensionInterface_iid)
 
 public:
+    void initializeEngine(QQmlEngine* engine, const char*) override {
+        auto*      config    = wekde::GlobalConfigBackend::instance();
+        const auto applyGain = [config] {
+            wallpaper::audio::AudioSpectrumMonitor::SetGain(
+                config->value(QStringLiteral("AudioResponseGain"), 1.0f).toFloat());
+        };
+        applyGain();
+        QObject::connect(config,
+                         &wekde::GlobalConfigBackend::changed,
+                         engine,
+                         [applyGain](const QString& key, const QVariant&) {
+                             if (key == QStringLiteral("AudioResponseGain")) applyGain();
+                         });
+    }
+
     void registerTypes(const char* uri) override {
         if (strcmp(uri, "com.github.catsout.wallpaperEngineKde") != 0) return;
         qmlRegisterType<wekde::PluginInfo>(uri, WPVer[0], WPVer[1], "PluginInfo");

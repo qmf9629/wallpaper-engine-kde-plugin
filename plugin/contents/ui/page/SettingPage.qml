@@ -34,6 +34,8 @@ Flickable {
     property alias cfg_MuteAudio: ckbox_muteAudio.checked
     property alias muteAllWallpapers: masterMute.checked
     signal muteAllWallpapersEdited
+    property alias audioResponseGain: spin_audioResponseGain.dValue
+    signal audioResponseGainEdited
     signal sharedModeEdited
     property alias cfg_MouseInput: ckbox_mouseInput.checked
     property alias cfg_ResumeTime: resumeSpin.value
@@ -357,6 +359,23 @@ Flickable {
                     wrapMode: Text.WordWrap
                     color: Kirigami.Theme.disabledTextColor
                     text: "将所有屏幕上的壁纸静音。关闭后恢复各壁纸原有的音频设置。"
+                }
+            }
+            OptionItem {
+                text: "音频响应强度"
+                text_color: Kirigami.Theme.textColor
+                actor: DoubleSpinBox {
+                    id: spin_audioResponseGain
+                    dFrom: 0.0
+                    dTo: 10.0
+                    dStepSize: 0.1
+                    onValueModified: settingTab.audioResponseGainEdited()
+                }
+                contentBottom: Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Kirigami.Theme.disabledTextColor
+                    text: "调整所有屏幕上场景和网页壁纸的频谱跳动幅度。1.0 为原始强度，3.0 为三倍；不改变播放音量。点击“应用”后生效。"
                 }
             }
             OptionItem {

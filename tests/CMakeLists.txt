@@ -82,6 +82,17 @@ target_include_directories(tst_audiospectrum PRIVATE
 target_link_libraries(tst_audiospectrum PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME tst_audiospectrum COMMAND tst_audiospectrum)
 
+option(WEKDE_AUDIO_TESTS "Test the native audio monitor with music playing on the desktop" OFF)
+if(WEKDE_AUDIO_TESTS)
+    if(NOT TARGET wpAudio OR NOT WEKDE_PULSE_FOUND)
+        message(FATAL_ERROR "WEKDE_AUDIO_TESTS requires the native libpulse monitor")
+    endif()
+    add_executable(tst_audiospectrum_live tst_audiospectrum_live.cpp)
+    target_link_libraries(tst_audiospectrum_live PRIVATE wpAudio Qt6::Core Qt6::Test)
+    add_test(NAME tst_audiospectrum_live COMMAND tst_audiospectrum_live)
+    set_tests_properties(tst_audiospectrum_live PROPERTIES LABELS audio TIMEOUT 15)
+endif()
+
 find_package(Qt6 6.7 QUIET COMPONENTS QuickTest)
 if(Qt6_FOUND AND TARGET Qt6::qmltestrunner)
     add_test(NAME qml_tests COMMAND Qt6::qmltestrunner

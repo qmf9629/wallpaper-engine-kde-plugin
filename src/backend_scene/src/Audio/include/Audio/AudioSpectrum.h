@@ -18,6 +18,9 @@ public:
     // Scene and web backends share one default desktop-output monitor.
     static std::shared_ptr<AudioSpectrumMonitor> Acquire();
     static bool                                  Available();
+    // Shared by scene uniforms and web listeners, independent of playback volume.
+    static void  SetGain(float gain);
+    static float Gain();
     ~AudioSpectrumMonitor();
 
     AudioSpectrum latest() const;

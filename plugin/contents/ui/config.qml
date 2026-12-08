@@ -144,6 +144,7 @@ ColumnLayout {
     property string initialWallpaperSource
     property string initialWallpaperWorkShopId
     property bool initialMuteAllWallpapers
+    property real initialAudioResponseGain
     property bool initialGlobalMode
     property string initialGlobalFollowSteamUser
     property var pendingGlobalFollowSteamUser: undefined
@@ -152,6 +153,8 @@ ColumnLayout {
         initialWallpaperWorkShopId = cfg_WallpaperWorkShopId;
         initialMuteAllWallpapers = globalCfg.get("MuteAllWallpapers", false);
         settingPage.muteAllWallpapers = initialMuteAllWallpapers;
+        initialAudioResponseGain = globalCfg.get("AudioResponseGain", 1.0);
+        settingPage.audioResponseGain = initialAudioResponseGain;
         initialGlobalMode = globalCfg.enabled;
         initialGlobalFollowSteamUser = globalCfg.get("FollowSteamUser", "");
         if(globalCfg.enabled)
@@ -169,6 +172,8 @@ ColumnLayout {
             batch["enabled"] = cfg_GlobalMode;
         if (settingPage.muteAllWallpapers !== initialMuteAllWallpapers)
             batch["MuteAllWallpapers"] = settingPage.muteAllWallpapers;
+        if (settingPage.audioResponseGain !== initialAudioResponseGain)
+            batch["AudioResponseGain"] = settingPage.audioResponseGain;
         if(cfg_GlobalMode) {
             Object.assign(batch, {
                 "RandomizeWallpaper":  cfg_RandomizeWallpaper,
@@ -193,6 +198,7 @@ ColumnLayout {
             initialWallpaperSource = cfg_WallpaperSource;
             initialWallpaperWorkShopId = cfg_WallpaperWorkShopId;
             initialMuteAllWallpapers = settingPage.muteAllWallpapers;
+            initialAudioResponseGain = settingPage.audioResponseGain;
             initialGlobalMode = cfg_GlobalMode;
             initialGlobalFollowSteamUser = globalCfg.get("FollowSteamUser", "");
             pendingGlobalFollowSteamUser = undefined;
@@ -269,6 +275,7 @@ ColumnLayout {
                 root.configurationChanged();
             }
             onMuteAllWallpapersEdited: root.configurationChanged()
+            onAudioResponseGainEdited: root.configurationChanged()
             onSharedModeEdited: root.configurationChanged()
         }
 

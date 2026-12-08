@@ -1,20 +1,26 @@
 #include "AudioSpectrum.h"
 
 #include <mutex>
+#include <algorithm>
+#include <atomic>
+#include <cmath>
 
 #ifdef WEKDE_AUDIO_MONITOR
 #    include "Utils/Logging.h"
 #    include <pulse/pulseaudio.h>
 #    include <unsupported/Eigen/FFT>
-#    include <algorithm>
 #    include <chrono>
-#    include <cmath>
 #    include <complex>
 #    include <numbers>
 #    include <string>
 #endif
 
 using namespace wallpaper::audio;
+
+namespace
+{
+std::atomic<float> responseGain { 1.0f };
+}
 
 #ifdef WEKDE_AUDIO_MONITOR
 
@@ -194,7 +200,20 @@ bool AudioSpectrumMonitor::Available() {
     return false;
 #endif
 }
-AudioSpectrum AudioSpectrumMonitor::latest() const { return m_impl->latest(); }
+AudioSpectrum AudioSpectrumMonitor::latest() const {
+    auto        spectrum = m_impl->latest();
+    const float gain     = Gain();
+    for (auto* channel : { &spectrum.left, &spectrum.right })
+        for (float& value : *channel) value = std::clamp(value * gain, 0.0f, 1.0f);
+    return spectrum;
+}
+
+void AudioSpectrumMonitor::SetGain(float gain) {
+    responseGain.store(std::isfinite(gain) ? std::clamp(gain, 0.0f, 10.0f) : 1.0f,
+                       std::memory_order_relaxed);
+}
+
+float AudioSpectrumMonitor::Gain() { return responseGain.load(std::memory_order_relaxed); }
 
 std::shared_ptr<AudioSpectrumMonitor> AudioSpectrumMonitor::Acquire() {
     static std::mutex                          mutex;
