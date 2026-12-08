@@ -43,10 +43,13 @@ add_executable(backend_scene_parser_tests
     test_WPMaterial.cpp
     test_WPSceneParser.cpp
     test_WPSceneScript.cpp
+    test_WPSceneText.cpp
     test_SceneLoader.cpp
     test_SceneWallpaper.cpp
 )
 target_include_directories(backend_scene_parser_tests PRIVATE ${DOCTEST_INCLUDE_DIR})
+target_compile_definitions(backend_scene_parser_tests PRIVATE
+    WEKDE_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 target_link_libraries(backend_scene_parser_tests PRIVATE
     wescene-renderer wpFs wpScene wpAudio wpParticle wpVulkan wpLooper wpTimer wpRGraph
     wpVulkanRender nlohmann_json)

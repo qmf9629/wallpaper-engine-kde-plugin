@@ -279,7 +279,9 @@ std::function<void()> wallpaper::AddSceneText(SceneNode& node, const nlohmann::j
     }
     const std::unique_ptr<std::remove_pointer_t<FT_Face>, decltype(&FT_Done_Face)> face(
         raw_face, FT_Done_Face);
-    const float pixels = point_size * (96.0f / 72.0f);
+    // Wallpaper Engine authors text at 300 DPI in scene coordinates. The
+    // window's device pixel ratio is applied later to the whole scene.
+    const float pixels = point_size * (300.0f / 72.0f);
     if (! std::isfinite(pixels)) return {};
     const auto raster_size = static_cast<FT_UInt>(std::round(std::clamp(pixels, 1.0f, 128.0f)));
     if (FT_Set_Pixel_Sizes(face.get(), 0, raster_size)) {
