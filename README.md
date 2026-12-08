@@ -1,6 +1,10 @@
 # Wallpaper Engine for KDE (Plasma 6)
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A wallpaper plugin integrating [Wallpaper Engine](https://store.steampowered.com/app/431960/Wallpaper_Engine) into KDE Plasma wallpaper settings.
+This fork keeps the Simplified Chinese interface and compatibility fixes from the
+upstream merge. See the [v0.9.2 release notes](docs/release-0.9.2.md).
 
 - **Native file operations** — C++, no Python
 - **KDE 6.5+ theme reactivity** — UI stays visible when switching between light and dark themes
@@ -9,6 +13,12 @@ A wallpaper plugin integrating [Wallpaper Engine](https://store.steampowered.com
 
 In **Settings**, **Mute all wallpapers** controls audio on every screen. Turning it
 off restores each wallpaper's audio settings.
+
+**Audio response strength** (音频响应强度) adjusts spectrum heights for scene and
+web wallpapers on every screen, separately from playback volume. The default is
+1.0 (original strength); try 3.0 if the bars barely move. The range is 0–10.
+Click **Apply** to update all screens, including when shared wallpaper mode is off.
+Silence remains silent, and amplified spectrum values stay within 0–1.
 
 **Follow Wallpaper Engine** lets you pick a detected Wallpaper Engine
 profile. After Apply, the plugin follows that profile's saved selection when the
@@ -35,11 +45,12 @@ plugin.
 
 Prebuilt Arch packages are attached to the
 [GitHub releases](https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases).
-Install the v0.9.1 x86_64 package directly:
+Install the v0.9.2 x86_64 package directly:
 
 ```sh
-curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.1/wallpaper-engine-kde-plugin-git-zh_cn-0.9.1.r769.gd708c8c-1-x86_64.pkg.tar.zst
-sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.1.r769.gd708c8c-1-x86_64.pkg.tar.zst
+curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.2/wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
+sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
+systemctl --user restart plasma-plasmashell.service
 ```
 
 To build locally from this checkout, run `makepkg -si` from `packaging/aur/`.
@@ -98,7 +109,7 @@ sudo dnf install vulkan-headers plasma-workspace-devel kf6-plasma-devel \
 #### Build and Install
 ```sh
 # Download source
-git clone https://github.com/RainyPixel/wallpaper-engine-kde-plugin.git
+git clone https://github.com/qmf9629/wallpaper-engine-kde-plugin.git
 cd wallpaper-engine-kde-plugin
 
 # Download submodules
@@ -120,6 +131,11 @@ To run native, scene parser, shader compiler and QML tests, configure with
 QML tests additionally need Qt 6.7+ Quick Test, Quick Controls/Layouts and Kirigami
 runtime modules.
 
+To verify the real desktop audio monitor and response gain, also configure with
+`-DWEKDE_AUDIO_TESTS=ON`. Play music on the default output before running
+`ctest --test-dir build -L audio --output-on-failure`. This opt-in test requires
+libpulse and an active PulseAudio or PipeWire-Pulse server.
+
 For native scene source and GPU lifetime tests, also configure with
 `-DWEKDE_GPU_TESTS=ON` and run CTest from an OpenGL/Vulkan desktop session.
 These tests use local synthetic scenes and do not need Steam assets.
@@ -134,7 +150,7 @@ and skip the tmpfs mount there. Your home directory is shared with the container
 layer the RPM from the host.
 
 ```sh
-git clone https://github.com/RainyPixel/wallpaper-engine-kde-plugin.git
+git clone https://github.com/qmf9629/wallpaper-engine-kde-plugin.git
 cd wallpaper-engine-kde-plugin
 
 # Install build dependencies from spec
@@ -211,7 +227,9 @@ as soon as either one is updated.
 ### Scene (2D)
 Supported by Vulkan 1.1. Requires *Wallpaper Engine* installed for assets.
 
-Text layers can use the fonts shipped with a scene or Wallpaper Engine. Audio-reactive
+Text layers can use the fonts shipped with a scene or Wallpaper Engine. Their point
+sizes use Wallpaper Engine's 300-DPI scene convention; desktop fractional scaling
+is applied separately, so clocks retain their authored proportions. Audio-reactive
 shader uniforms use the default playback device's monitor through PulseAudio or
 PipeWire-Pulse when built with libpulse.
 

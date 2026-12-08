@@ -16,7 +16,7 @@ public:
 
     QUrl cache_path() const;
 
-    QString version() const { return "0.9.1"; };
+    QString version() const { return "0.9.2"; };
 
 protected:
 signals:
