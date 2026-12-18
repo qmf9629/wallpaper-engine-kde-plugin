@@ -40,6 +40,7 @@ struct WPUniformInfo {
     bool                               has_TEXELSIZEHALF { false };
     bool                               has_SCREEN { false };
     bool                               has_LP { false };
+    bool                               has_PARTICLE_NEAR_FADE_PLANE { false };
     std::array<std::array<bool, 2>, 3> has_audio {};
 
     struct Tex {

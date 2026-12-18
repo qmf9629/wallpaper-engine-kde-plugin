@@ -2,6 +2,7 @@
 
 #include "Fs/PhysicalFs.h"
 #include "ParserTestFs.hpp"
+#include "SpecTexs.hpp"
 #include "WPShaderParser.hpp"
 #include "Vulkan/Shader.hpp"
 #include <SPIRV-Reflect/spirv_reflect.h>
@@ -399,5 +400,47 @@ void main() { Grid g; g.pos = vec2(1.0); gl_FragColor = vec4(shade(g.pos.x)); }
                 &info,
                 {}));
         CHECK(CompileFragment(source));
+    }
+
+    TEST_CASE("conditional includes stay with their combo and sampler declarations") {
+        fs::VFS           vfs;
+        auto              files = std::make_unique<ParserTestFs>();
+        const std::string include =
+            "float SampleSoftBlend(vec2 uv) { return texture(SOFTBLEND_DEPTH_SAMPLER, uv).r; }\n";
+        files->files["/shaders/softblend.h"] = { include.begin(), include.end() };
+        REQUIRE(vfs.Mount("/assets", std::move(files)));
+
+        WPShaderInfo info;
+        const auto   source = WPShaderParser::PreShaderSrc(vfs,
+                                                           R"(
+// [COMBO] {"combo":"SOFTBLENDING","default":0}
+#if SOFTBLENDING
+#define SOFTBLEND_DEPTH_SAMPLER g_Texture2
+uniform sampler2D g_Texture2; // {"default":"_rt_FullDepthBuffer","hidden":true}
+#include "softblend.h"
+#endif
+void main() {
+    float alpha = 1.0;
+#if SOFTBLENDING
+    alpha = SampleSoftBlend(vec2(0.5));
+#endif
+    gl_FragColor = vec4(alpha);
+}
+)",
+                                                           &info,
+                                                           {});
+
+        REQUIRE(info.defTexs.size() == 1);
+        CHECK(info.defTexs.front().second == WE_FULL_DEPTH_BUFFER);
+
+        info.combos["SOFTBLENDING"] = "1";
+        WPShaderParser::InitGlslang();
+        std::array<WPShaderUnit, 1> units { WPShaderUnit { ShaderType::FRAGMENT, source, {} } };
+        std::vector<ShaderCode>     codes;
+        const bool                  compiled =
+            WPShaderParser::CompileToSpv("conditional-include", units, codes, vfs, &info, {});
+        WPShaderParser::FinalGlslang();
+        CHECK(compiled);
+        CHECK(codes.size() == 1);
     }
 }

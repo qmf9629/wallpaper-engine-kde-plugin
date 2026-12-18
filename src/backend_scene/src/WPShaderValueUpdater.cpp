@@ -97,10 +97,11 @@ void WPShaderValueUpdater::InitUniforms(SceneNode* pNode, const ExistsUniformOp&
     info.has_POINTERPOSITION  = existsOp(G_POINTERPOSITION);
     info.has_PARALLAXPOSITION = existsOp(G_PARALLAXPOSITION);
     if (info.has_POINTERPOSITION || info.has_PARALLAXPOSITION) m_pointer_uniform_used = true;
-    info.has_TEXELSIZE     = existsOp(G_TEXELSIZE);
-    info.has_TEXELSIZEHALF = existsOp(G_TEXELSIZEHALF);
-    info.has_SCREEN        = existsOp(G_SCREEN);
-    info.has_LP            = existsOp(G_LP);
+    info.has_TEXELSIZE                = existsOp(G_TEXELSIZE);
+    info.has_TEXELSIZEHALF            = existsOp(G_TEXELSIZEHALF);
+    info.has_SCREEN                   = existsOp(G_SCREEN);
+    info.has_LP                       = existsOp(G_LP);
+    info.has_PARTICLE_NEAR_FADE_PLANE = existsOp(G_PARTICLE_NEAR_FADE_PLANE);
     for (usize i = 0; i < WE_AUDIO_SPECTRUM_NAMES.size(); ++i) {
         for (usize ch = 0; ch < WE_AUDIO_SPECTRUM_NAMES[i].size(); ++ch) {
             info.has_audio[i][ch] = existsOp(WE_AUDIO_SPECTRUM_NAMES[i][ch]);
@@ -254,6 +255,11 @@ void WPShaderValueUpdater::UpdateUniforms(SceneNode* pNode, sprite_map_t& sprite
             (Scaling(1.0f, -1.0f) * (Vector2f(&m_mousePos[0])) - Vector2f { 0.5f, 0.5f }) *
                 m_parallax.mouseinfluence;
         updateOp(G_PARALLAXPOSITION, std::array { para[0], para[1] });
+    }
+
+    if (info.has_PARTICLE_NEAR_FADE_PLANE) {
+        // Keep geometry-shader particles visible instead of leaving their alpha multiplier zeroed.
+        updateOp(G_PARTICLE_NEAR_FADE_PLANE, std::array { 0.0f, 0.0f, 0.0f, 1.0f });
     }
 
     for (auto& [i, sp] : sprites) {

@@ -352,6 +352,19 @@ bool LoadMaterial(fs::VFS& vfs, const wpscene::WPMaterial& wpmat, Scene* pScene,
         }
     }
 
+    // This renderer does not expose a sampleable scene-depth attachment.
+    // Wallpaper Engine's updated particle shaders use this hidden texture only
+    // for SOFTBLENDING; keep the particle material loadable and render without
+    // the depth-based edge fade when that input is unavailable.
+    const bool has_unavailable_depth =
+        std::find(textures.begin(), textures.end(), WE_FULL_DEPTH_BUFFER) != textures.end();
+    if (has_unavailable_depth && exists(pWPShaderInfo->combos, "SOFTBLENDING")) {
+        pWPShaderInfo->combos["SOFTBLENDING"] = "0";
+        for (auto& texture : textures) {
+            if (texture == WE_FULL_DEPTH_BUFFER) texture.clear();
+        }
+    }
+
     for (usize i = 0; i < textures.size(); i++) {
         std::string name = textures.at(i);
         ParseSpecTexName(name, wpmat, *pWPShaderInfo);

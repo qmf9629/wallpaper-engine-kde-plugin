@@ -27,6 +27,7 @@ constexpr std::string_view WE_HALF_COMPO_BUFFER_PREFIX { "_rt_HalfCompoBuffer" }
 constexpr std::string_view WE_QUARTER_COMPO_BUFFER_PREFIX { "_rt_QuarterCompoBuffer" };
 constexpr std::string_view WE_FULL_COMPO_BUFFER_PREFIX { "_rt_FullCompoBuffer" };
 constexpr std::string_view WE_MIP_MAPPED_FRAME_BUFFER { "_rt_MipMappedFrameBuffer" };
+constexpr std::string_view WE_FULL_DEPTH_BUFFER { "_rt_FullDepthBuffer" };
 
 constexpr std::string_view WE_SHADOW_ATLAS { "_rt_shadowAtlas" };
 constexpr std::string_view WE_BUFFER_PREFIX { "_rt_buffer" };
@@ -79,6 +80,7 @@ constexpr std::array<std::array<std::string_view, 2>, 3> WE_AUDIO_SPECTRUM_NAMES
 } };
 constexpr std::string_view                               G_SCREEN { "g_Screen" };
 constexpr std::string_view G_PARALLAXPOSITION { "g_ParallaxPosition" };
+constexpr std::string_view G_PARTICLE_NEAR_FADE_PLANE { "g_ParticleNearFadePlane" };
 
 constexpr std::string_view SpecTex_Default { "_rt_default" };
 constexpr std::string_view SpecTex_Link { "_rt_link_" };

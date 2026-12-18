@@ -34,6 +34,11 @@ static constexpr const char* pre_shader_code = R"(#version 330
 #define CAST3(x) (vec3(x))
 #define CAST4(x) (vec4(x))
 #define CAST3X3(x) (mat3(x))
+#define DECLARE_SAMPLER2D_PARAMETER(name) sampler2D name
+#define MAKE_SAMPLER2D_ARGUMENT(name) name
+#define CASTF(x) (float(x))
+#define CASTU(x) (uint(x))
+#define CASTI(x) (int(x))
 
 #define texSample2D texture
 #define texSample2DLod textureLod
@@ -225,6 +230,23 @@ std::string MaskComments(const std::string& src) {
         }
     }
     return code;
+}
+
+bool IsInsideConditional(const std::string& commentMaskedSrc, usize offset) {
+    static const std::regex directive(R"((^|\n)[ \t]*#[ \t]*(if|ifdef|ifndef|endif)\b)",
+                                      std::regex::ECMAScript | std::regex::multiline);
+    int                     depth = 0;
+    for (auto it = std::sregex_iterator(
+             commentMaskedSrc.begin(), commentMaskedSrc.begin() + (isize)offset, directive);
+         it != std::sregex_iterator();
+         ++it) {
+        if ((*it)[2] == "endif") {
+            if (depth > 0) --depth;
+        } else {
+            ++depth;
+        }
+    }
+    return depth > 0;
 }
 
 inline usize FindIncludeInsertPos(const std::string& src, usize startPos) {
@@ -1085,14 +1107,34 @@ std::string WPShaderParser::PreShaderSrc(fs::VFS& vfs, const std::string& src,
     std::string            newsrc(src);
     std::string::size_type pos = 0;
     std::string            include;
-    while (pos = src.find("#include", pos), pos != std::string::npos) {
+    const std::string      commentMaskedSrc = MaskComments(src);
+    struct InPlaceInclude {
+        usize       begin;
+        usize       length;
+        std::string expanded;
+    };
+    std::vector<InPlaceInclude> inPlaceIncludes;
+    while (pos = commentMaskedSrc.find("#include", pos), pos != std::string::npos) {
         auto begin = pos;
-        pos        = src.find_first_of('\n', pos);
+        pos        = commentMaskedSrc.find_first_of('\n', pos);
         if (pos == std::string::npos) pos = src.size();
-        newsrc.replace(begin, pos - begin, pos - begin, ' ');
-        include.append(src.substr(begin, pos - begin) + "\n");
+        const auto length = pos - begin;
+        const auto line   = src.substr(begin, length) + "\n";
+        if (IsInsideConditional(commentMaskedSrc, begin)) {
+            // Keep headers inside #if blocks where their macros and uniforms
+            // are declared. The stock soft-blending header relies on this.
+            inPlaceIncludes.push_back({ begin, length, LoadGlslInclude(vfs, line) });
+        } else {
+            newsrc.replace(begin, length, length, ' ');
+            include.append(line);
+        }
     }
     include = LoadGlslInclude(vfs, include);
+
+    // Replace from the end so offsets from the original shader remain valid.
+    for (auto it = inPlaceIncludes.rbegin(); it != inPlaceIncludes.rend(); ++it) {
+        newsrc.replace(it->begin, it->length, it->expanded);
+    }
 
     ParseWPShader(include, pWPShaderInfo, texinfos);
     ParseWPShader(newsrc, pWPShaderInfo, texinfos);

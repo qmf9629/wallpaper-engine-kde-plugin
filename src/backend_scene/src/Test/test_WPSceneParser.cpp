@@ -5,6 +5,7 @@
 #include "Particle/ParticleSystem.h"
 #include "RenderGraph/RenderGraph.hpp"
 #include "SpecTexs.hpp"
+#include "Vulkan/Shader.hpp"
 #include "VulkanRender/SceneToRenderGraph.hpp"
 #include "WPSceneParser.hpp"
 #include "WPShaderValueUpdater.hpp"
@@ -107,6 +108,85 @@ TEST_CASE("scene user visibility removes particle systems") {
     auto hidden = ParseScene(vfs, R"({"particlesvisible":false})");
     REQUIRE(hidden);
     CHECK(hidden->paritileSys->subsystems.empty());
+}
+
+TEST_CASE("particle materials disable soft blending when scene depth is unavailable") {
+    auto files   = TestFiles();
+    auto addFile = [&](const std::string& path, std::string_view contents) {
+        files->files[path] = { contents.begin(), contents.end() };
+    };
+    addFile("/particles/test.json",
+            R"({"material":"materials/depth.json","maxcount":2,"starttime":0,
+                "emitter":[{"name":"boxrandom","id":0}]})");
+    addFile("/materials/depth.json",
+            R"({"passes":[{"shader":"depth","combos":{"SOFTBLENDING":1}}]})");
+    addFile("/shaders/depth.vert",
+            "attribute vec3 a_Position; "
+            "void main() { gl_Position = vec4(a_Position, 1.0); }");
+    addFile("/shaders/depth.frag",
+            R"(// [COMBO] {"combo":"SOFTBLENDING","default":0}
+#if SOFTBLENDING
+#define SOFTBLEND_DEPTH_SAMPLER g_Texture2
+uniform sampler2D g_Texture2; // {"default":"_rt_FullDepthBuffer","hidden":true}
+#include "softblend.h"
+#endif
+void main() {
+    float alpha = 1.0;
+#if SOFTBLENDING
+    alpha = SampleSoftBlend(vec2(0.5));
+#endif
+    gl_FragColor = vec4(1.0, 1.0, 1.0, alpha);
+})");
+    addFile("/shaders/softblend.h",
+            "float SampleSoftBlend(vec2 uv) { "
+            "return texture(SOFTBLEND_DEPTH_SAMPLER, uv).r; }\n");
+    fs::VFS vfs;
+    REQUIRE(vfs.Mount("/assets", std::move(files)));
+
+    audio::SoundManager sound;
+    WPSceneParser       parser;
+    auto                scene = parser.Parse("softblend-fallback", TestScene().dump(), vfs, sound);
+    REQUIRE(scene);
+    auto* particle = FindObject(*scene, 2);
+    REQUIRE(particle);
+    REQUIRE(particle->HasMaterial());
+
+    const auto& material = *particle->Mesh()->Material();
+    REQUIRE(material.textures.size() > 2);
+    CHECK(material.textures[2].empty());
+
+    std::vector<vulkan::Uni_ShaderSpv> shaders;
+    vulkan::ShaderReflected            reflected;
+    REQUIRE(vulkan::GenReflect(material.customShader.shader->codes, shaders, reflected));
+    CHECK(reflected.binding_map.count("g_Texture2") == 0);
+}
+
+TEST_CASE("geometry shader particle near-fade uniform keeps particles visible") {
+    fs::VFS vfs;
+    REQUIRE(vfs.Mount("/assets", TestFiles()));
+    auto scene = ParseScene(vfs, "{}");
+    REQUIRE(scene);
+    auto* particle = FindObject(*scene, 2);
+    REQUIRE(particle);
+    REQUIRE(particle->Mesh());
+
+    auto&        updater = *scene->shaderValueUpdater;
+    sprite_map_t sprites;
+    updater.InitUniforms(particle, [](std::string_view name) {
+        return name == G_PARTICLE_NEAR_FADE_PLANE;
+    });
+
+    bool uploaded = false;
+    updater.UpdateUniforms(particle, sprites, [&](std::string_view name, const ShaderValue& value) {
+        if (name != G_PARTICLE_NEAR_FADE_PLANE) return;
+        REQUIRE(value.size() == 4);
+        CHECK(value[0] == doctest::Approx(0.0f));
+        CHECK(value[1] == doctest::Approx(0.0f));
+        CHECK(value[2] == doctest::Approx(0.0f));
+        CHECK(value[3] == doctest::Approx(1.0f));
+        uploaded = true;
+    });
+    CHECK(uploaded);
 }
 
 TEST_CASE("flat image shaders receive layer color and alpha") {
