@@ -4,7 +4,7 @@
 
 A wallpaper plugin integrating [Wallpaper Engine](https://store.steampowered.com/app/431960/Wallpaper_Engine) into KDE Plasma wallpaper settings.
 This fork keeps the Simplified Chinese interface and compatibility fixes from the
-upstream merge. See the [v0.9.2 release notes](docs/release-0.9.2.md).
+upstream merge. See the [v0.9.3 release notes](docs/release-0.9.3.md).
 
 - **Native file operations** — C++, no Python
 - **KDE 6.5+ theme reactivity** — UI stays visible when switching between light and dark themes
@@ -45,11 +45,11 @@ plugin.
 
 Prebuilt Arch packages are attached to the
 [GitHub releases](https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases).
-Install the v0.9.2 x86_64 package directly:
+Install the v0.9.3 x86_64 package directly:
 
 ```sh
-curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.2/wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
-sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
+curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.3/wallpaper-engine-kde-plugin-git-zh_cn-0.9.3-1-x86_64.pkg.tar.zst
+sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.3-1-x86_64.pkg.tar.zst
 systemctl --user restart plasma-plasmashell.service
 ```
 

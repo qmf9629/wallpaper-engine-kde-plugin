@@ -6,6 +6,13 @@
 
 本仓库是保留简体中文界面及本地兼容性修复的个人分支。上游项目为 [RainyPixel/wallpaper-engine-kde-plugin](https://github.com/RainyPixel/wallpaper-engine-kde-plugin)。
 
+## v0.9.3 更新
+
+- 修复 Wallpaper Engine 更新后场景壁纸中的粒子特效无法编译或完全透明的问题，包括飘雪、落叶等效果。
+- 保留 v0.9.2 的时钟比例修复、音频响应强度、简体中文界面及网页本地资源访问修复。
+
+详细记录见 [v0.9.3 发布说明](docs/release-0.9.3.md)。
+
 ## v0.9.2 更新
 
 - 修复场景文字、时钟明显偏小的问题：按场景的 300 DPI 字号约定生成文字，再由桌面缩放处理实际显示尺寸。
@@ -18,11 +25,11 @@
 
 ### Arch Linux：个人二进制包
 
-从本仓库的 [Releases](https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases) 下载 x86_64 包：
+从本仓库的 [Releases](https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases) 下载 v0.9.3 x86_64 包：
 
 ```sh
-curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.2/wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
-sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.2-1-x86_64.pkg.tar.zst
+curl -LO https://github.com/qmf9629/wallpaper-engine-kde-plugin/releases/download/v0.9.3/wallpaper-engine-kde-plugin-git-zh_cn-0.9.3-1-x86_64.pkg.tar.zst
+sudo pacman -U ./wallpaper-engine-kde-plugin-git-zh_cn-0.9.3-1-x86_64.pkg.tar.zst
 systemctl --user restart plasma-plasmashell.service
 ```
 
